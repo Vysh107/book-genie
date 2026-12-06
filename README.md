@@ -1,19 +1,26 @@
-# Book Genie
+# Book Genie – E-Book Management System
 
-Book Genie is an E-Book Management System developed using Python.
+Book Genie is a browser-based e-book management web application designed to help users explore, search, and organize books through a simple and interactive interface.
 
 ## Features
-- Digital book management
-- Search functionality
-- Recommendation system
-- Chatbot assistance
-- Content summarization
+- Browse and search books
+- Book recommendations
+- Genie chatbot for book-related queries
+- View book details and summaries
+- Rate and review books
+- Add books to favourites and reading lists
 
 ## Technologies Used
-- Python
-- SQL/MySQL
+- HTML
+- CSS
+- JavaScript
+- Browser Local Storage
+
+## Project Type
+Academic Project / Frontend Web Application
 
 ## Future Improvements
-- Enhanced recommendation engine
-- AI-powered search
-- Improved chatbot capabilities
+- Connect to a database for permanent book storage
+- Build an intelligent recommendation system
+- Integrate an AI-powered chatbot
+- Add user authentication
