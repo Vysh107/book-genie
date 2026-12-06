@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book Genie — Lending Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   BOOK GENIE — soft organic re-skin
+   Tokens
+   ============================================================ */
+:root{
+  --bg:          #FBF7EF;
+  --card:        #FFFDF8;
+  --card-alt:    #F5ECD9;
+  --line:        #E4D3AF;
+
+  --blob-1:      #E8CDA0;
+  --blob-2:      #F1E3C8;
+  --blob-3:      #EADFC6;
+  --blob-4:      #C9D3AE;
+
+  --ink:         #3A3128;
+  --ink-soft:    #8C7B62;
+
+  --accent:      #B4623A;
+  --accent-deep: #8C4726;
+  --accent-tint: #F1DCC7;
+
+  --shadow-card: 0 8px 20px rgba(140, 110, 70, .16);
+  --shadow-lift: 0 26px 50px rgba(100, 75, 45, .28);
+
+  --display: "Fraunces", Georgia, serif;
+  --body:    "Source Serif 4", Georgia, serif;
+  --label:   "IBM Plex Mono", "Courier New", monospace;
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+
+body{
+  font-family: var(--body);
+  color: var(--ink);
+  min-height:100vh;
+  background:
+    linear-gradient(165deg, rgba(232,205,160,.16), transparent 45%),
+    linear-gradient(005deg, rgba(201,211,174,.14), transparent 55%),
+    var(--bg);
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* faint handmade-paper grain across the whole page */
+body::after{
+  content:"";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(120,90,50,.05) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
+
+/* ============================================================
+   DECORATIVE BACKDROP — soft organic blobs + a single line-art sprig
+   (kept quiet: fixed, low z-index, never intercepts clicks)
+   ============================================================ */
+.backdrop{
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.blob{
+  position:absolute;
+  filter: blur(.5px);
+}
+
+.blob-a{
+  width: 620px; height: 560px;
+  top: -220px; right: -160px;
+  background: var(--blob-1);
+  border-radius: 42% 58% 65% 35% / 45% 40% 60% 55%;
+  transform: rotate(8deg);
+  opacity: .8;
+}
+
+.blob-b{
+  width: 480px; height: 440px;
+  bottom: -200px; left: -140px;
+  background: var(--blob-2);
+  border-radius: 55% 45% 40% 60% / 60% 55% 45% 40%;
+  transform: rotate(-6deg);
+  opacity: .85;
+}
+
+.blob-c{
+  width: 260px; height: 240px;
+  top: 38%; left: -120px;
+  background: var(--blob-3);
+  border-radius: 60% 40% 55% 45% / 45% 55% 45% 55%;
+  opacity: .6;
+}
+
+.blob-d{
+  width: 340px; height: 320px;
+  top: 55%; right: 4%;
+  background: var(--blob-4);
+  border-radius: 48% 52% 40% 60% / 55% 45% 55% 45%;
+  transform: rotate(14deg);
+  opacity: .4;
+}
+
+.sprig{
+  position:absolute;
+  top: 120px; right: 60px;
+}
+
+.quill{
+  position:absolute;
+  bottom: 60px; right: 12%;
+  transform: rotate(-8deg);
+}
+
+@media (max-width: 900px){
+  .blob-a{ width: 380px; height: 340px; top: -140px; right: -140px; }
+  .blob-b{ width: 320px; height: 300px; bottom: -140px; left: -120px; }
+  .blob-c, .blob-d{ display:none; }
+  .sprig, .quill{ display:none; }
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.cabinet{ position: relative; z-index: 1; }
+
+.cabinet-header{
+  background: transparent;
+  padding: 2.6rem 2.4rem 0;
+  max-width: 1360px;
+  margin: 0 auto;
+}
+
+.brand{
+  display:flex;
+  align-items:baseline;
+  gap:1rem;
+  padding-bottom: 1.2rem;
+  flex-wrap: wrap;
+}
+
+.brand-plate{
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--accent-deep);
+  font-size: 2.1rem;
+  letter-spacing: .01em;
+}
+
+.brand-sub{
+  font-family: var(--body);
+  font-style: italic;
+  color: var(--ink-soft);
+  font-size: .95rem;
+}
+
+.drawer-tabs{
+  display:flex;
+  gap: .6rem;
+  padding-bottom: 1.6rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.tab{
+  font-family: var(--label);
+  font-size: .78rem;
+  color: var(--ink-soft);
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: .55rem 1.3rem;
+  border-radius: 999px;
+  cursor:pointer;
+  transition: background .15s ease, color .15s ease, transform .15s ease;
+}
+
+.tab:hover{ transform: translateY(-1px); }
+
+.tab.active{
+  background: var(--accent);
+  color: var(--card);
+  border-color: var(--accent-deep);
+}
+
+/* ============================================================
+   MAIN
+   ============================================================ */
+main{
+  max-width: 1360px;
+  margin: auto;
+  padding: 2.2rem 2.4rem 4rem;
+  position: relative;
+  z-index: 1;
+}
+
+.typed-label{
+  display:block;
+  font-family: var(--label);
+  font-size: .76rem;
+  color: var(--ink-soft);
+  margin-bottom: .5rem;
+}
+
+.catalog-search{
+  margin-bottom: 1.8rem;
+  max-width: 620px;
+}
+
+.catalog-search input{
+  width:100%;
+  padding: .9rem 1.2rem;
+  font-family: var(--body);
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  outline: none;
+  box-shadow: var(--shadow-card);
+}
+
+.catalog-search input::placeholder{ color: var(--ink-soft); opacity:.7; }
+.catalog-search input:focus{ border-color: var(--accent); }
+
+.genre-tabs{
+  display:flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+  margin-bottom: 2.4rem;
+}
+
+.genre-btn{
+  font-family: var(--label);
+  font-size: .72rem;
+  color: var(--ink-soft);
+  background: var(--card-alt);
+  border: 1px solid var(--line);
+  padding: .4rem .9rem;
+  cursor: pointer;
+  border-radius: 999px;
+}
+
+.genre-btn.active{
+  background: var(--accent);
+  color: var(--card);
+  border-color: var(--accent-deep);
+}
+
+.section-row{
+  display:flex;
+  align-items:baseline;
+  gap: .8rem;
+  padding-bottom: .7rem;
+  margin-bottom: 1.8rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.section-heading{
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.7rem;
+  color: var(--ink);
+}
+
+.section-count{
+  font-family: var(--label);
+  font-size: .78rem;
+  color: var(--ink-soft);
+}
+
+/* ============================================================
+   CATALOG GRID + INDEX CARDS
+   ============================================================ */
+.catalog-grid{
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 26px 22px;
+}
+
+.index-card{
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
+  padding: 16px 16px 18px;
+  position: relative;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease;
+  display:flex;
+  flex-direction:column;
+}
+
+.index-card:hover{
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lift);
+}
+
+/* the punch hole becomes a soft dot, still nods to the catalog card */
+.index-card::after{
+  content:"";
+  position:absolute;
+  left:50%; bottom: 8px;
+  width:8px; height:8px;
+  transform: translateX(-50%);
+  border-radius:50%;
+  background: var(--accent-tint);
+  box-shadow: inset 0 1px 2px rgba(140,90,50,.35);
+}
+
+.card-cover{
+  width:100%;
+  aspect-ratio: 2/3;
+  overflow:hidden;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: var(--card-alt);
+}
+
+.card-cover img{
+  width:100%; height:100%;
+  object-fit: cover;
+  display:block;
+}
+
+.card-field{
+  font-size: .92rem;
+  line-height: 1.35;
+  padding: 3px 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.card-field .field-label{
+  font-family: var(--label);
+  font-size: .64rem;
+  color: var(--ink-soft);
+  display:block;
+  margin-bottom: 1px;
+}
+
+.card-title{
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.08rem;
+  margin-bottom: 6px;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.card-meta-row{
+  display:flex;
+  gap: 10px;
+}
+.card-meta-row .card-field{ flex:1; }
+
+.pull-card-btn{
+  margin-top: 14px;
+  font-family: var(--label);
+  font-size: .76rem;
+  background: var(--accent-tint);
+  color: var(--accent-deep);
+  border: 1px solid var(--line);
+  padding: .55rem 0;
+  cursor: pointer;
+  border-radius: 999px;
+}
+.pull-card-btn:hover{ background: var(--accent); color: var(--card); }
+
+/* ============================================================
+   OVERLAY — the "pulled" card, enlarged
+   ============================================================ */
+.card-overlay{
+  display:none;
+  position: fixed;
+  inset:0;
+  z-index: 900;
+  align-items:center;
+  justify-content:center;
+  padding: 24px;
+}
+.card-overlay.open{ display:flex; }
+
+.overlay-backdrop{
+  position:absolute; inset:0;
+  background: rgba(60,45,25,.42);
+  backdrop-filter: blur(2px);
+}
+
+.pulled-card{
+  position:relative;
+  background: var(--card);
+  max-width: 920px;
+  width:100%;
+  max-height: 88vh;
+  overflow-y:auto;
+  border-radius: 22px;
+  box-shadow: var(--shadow-lift);
+  padding: 22px 34px 36px;
+  animation: pullOut .28s cubic-bezier(.2,.8,.2,1);
+}
+
+@keyframes pullOut{
+  from{ transform: translateY(24px) scale(.97); opacity:0; }
+  to{ transform: translateY(0) scale(1); opacity:1; }
+}
+
+.return-card{
+  font-family: var(--label);
+  font-size: .78rem;
+  color: var(--ink-soft);
+  background: none;
+  border: none;
+  cursor:pointer;
+  padding: 4px 0 16px;
+}
+.return-card:hover{ color: var(--accent); }
+
+.detail-layout{
+  display:grid;
+  grid-template-columns: 260px 1fr;
+  gap: 32px;
+}
+
+.detail-cover img{
+  width:100%;
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.detail-title{
+  font-family: var(--display);
+  font-size: 1.9rem;
+  font-weight:600;
+  margin-bottom: 4px;
+  color: var(--ink);
+}
+.detail-author{
+  font-style: italic;
+  color: var(--ink-soft);
+  margin-bottom: 16px;
+}
+
+.detail-fields{
+  display:flex;
+  gap: 20px;
+  flex-wrap:wrap;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px dashed var(--line);
+}
+.detail-fields .card-field{ border-bottom:none; padding:0; min-width: 120px; }
+
+.detail-notes-label{
+  font-family: var(--label);
+  font-size: .78rem;
+  color: var(--ink-soft);
+  margin-bottom: 6px;
+}
+.detail-summary{
+  line-height: 1.75;
+  margin-bottom: 24px;
+}
+
+/* ---- due-date rating stamps ---- */
+.stamp-rating{ margin-bottom: 24px; }
+.stamp-rating-label{
+  font-family: var(--label);
+  font-size: .78rem;
+  color: var(--ink-soft);
+  margin-bottom: 9px;
+}
+.stamp-row{ display:flex; gap: 9px; }
+.stamp{
+  width: 42px; height: 42px;
+  border: 2px solid var(--accent);
+  color: var(--accent);
+  font-family: var(--label);
+  font-size: 1rem;
+  background: transparent;
+  cursor:pointer;
+  border-radius: 50%;
+  transform: rotate(-2deg);
+  transition: transform .08s ease;
+}
+.stamp:hover{ transform: rotate(-2deg) scale(1.08); }
+.stamp.stamped{
+  background: var(--accent);
+  color: var(--card);
+  animation: thump .18s ease;
+}
+@keyframes thump{
+  0%{ transform: rotate(-2deg) scale(1.5); opacity:.4; }
+  100%{ transform: rotate(-2deg) scale(1); opacity:1; }
+}
+
+/* ---- action row ---- */
+.action-row{
+  display:flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+.action-btn{
+  font-family: var(--label);
+  font-size: .76rem;
+  padding: .65rem 1.1rem;
+  border: 1px solid var(--line);
+  background: var(--card-alt);
+  color: var(--ink);
+  cursor:pointer;
+  border-radius: 999px;
+}
+.action-btn.primary{ background: var(--accent); color: var(--card); border-color: var(--accent-deep); }
+.action-btn.toggled{ background: var(--accent-deep); color: var(--card); border-color: var(--accent-deep); }
+
+/* ---- checkout ledger (reviews) ---- */
+.ledger{ border-top: 1px solid var(--line); padding-top: 16px; }
+.ledger-label{
+  font-family: var(--label);
+  font-size: .78rem;
+  color: var(--ink-soft);
+  margin-bottom: 10px;
+}
+.ledger-entry{
+  display:flex;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: .95rem;
+}
+.ledger-entry .ledger-index{
+  font-family: var(--label);
+  color: var(--accent);
+  min-width: 26px;
+}
+.ledger-empty{
+  font-style: italic;
+  color: var(--ink-soft);
+  font-size: .92rem;
+  padding: 6px 0;
+}
+
+.ledger-form{ display:flex; gap: 8px; margin-top: 16px; }
+.ledger-form input{
+  flex:1;
+  padding: .65rem .9rem;
+  font-family: var(--body);
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 999px;
+  outline:none;
+}
+.ledger-form input:focus{ border-color: var(--accent); }
+.ledger-form button{
+  font-family: var(--label);
+  font-size: .76rem;
+  background: var(--accent);
+  color: var(--card);
+  border:none;
+  padding: 0 1.2rem;
+  cursor:pointer;
+  border-radius:999px;
+}
+.ledger-form button:hover{ background: var(--accent-deep); }
+
+/* ============================================================
+   CHAT — "Genie"
+   ============================================================ */
+#chat-fab{
+  position:fixed;
+  bottom: 26px; right: 26px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--label);
+  font-size: .82rem;
+  background: var(--accent);
+  color: var(--card);
+  border: none;
+  padding: .55rem 1.3rem .55rem .55rem;
+  cursor:pointer;
+  border-radius: 999px;
+  box-shadow: var(--shadow-card);
+  z-index: 999;
+  perspective: 300px;
+}
+#chat-fab:hover{ background: var(--accent-deep); }
+
+/* the genie badge: layered radial gradients + a slow float fake a 3D lamp */
+.genie-badge{
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display:flex; align-items:center; justify-content:center;
+  background: radial-gradient(circle at 32% 30%, #F3E2C6, var(--accent-tint) 45%, var(--accent-deep) 100%);
+  box-shadow:
+    inset -3px -3px 6px rgba(255,255,255,.5),
+    inset 3px 4px 8px rgba(70,35,10,.45),
+    0 3px 8px rgba(70,35,10,.35);
+  transform-style: preserve-3d;
+  transition: transform .35s ease;
+  animation: genieFloat 3.4s ease-in-out infinite;
+}
+.genie-badge.small{ width: 22px; height: 22px; animation: none; }
+.genie-badge svg{ width: 20px; height: 20px; filter: drop-shadow(0 1px 1px rgba(70,35,10,.4)); }
+.genie-badge.small svg{ width: 13px; height: 13px; }
+
+#chat-fab:hover .genie-badge{ transform: rotateY(24deg) rotateX(10deg); }
+
+@keyframes genieFloat{
+  0%, 100%{ transform: translateY(0) rotate(0deg); }
+  50%{ transform: translateY(-3px) rotate(-4deg); }
+}
+
+#chatbot{
+  position:fixed;
+  bottom: 92px; right: 26px;
+  width: 340px; height: 460px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lift);
+  display:none;
+  flex-direction: column;
+  overflow:hidden;
+  z-index: 1000;
+}
+#chatbot.open{ display:flex; }
+
+.chat-hdr{
+  background: var(--accent);
+  color: var(--card);
+  padding: .8rem 1.1rem;
+  display:flex;
+  align-items:center;
+  gap: 10px;
+  font-family: var(--label);
+  font-size: .9rem;
+}
+.chat-hdr-title{ flex: 1; }
+.chat-close{ background:none; border:none; color: var(--card); font-size:1.2rem; cursor:pointer; }
+.chat-sub{
+  font-family: var(--body);
+  font-style: italic;
+  font-size: .82rem;
+  color: var(--ink-soft);
+  padding: 10px 14px 0;
+}
+
+#chat-msgs{ flex:1; overflow-y:auto; padding: 10px 14px; }
+
+.message{
+  margin-bottom: 10px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  max-width: 85%;
+  font-size: .9rem;
+  line-height: 1.4;
+  white-space: pre-line;
+}
+.message.bot{ background: var(--card-alt); }
+.message.user{ background: var(--accent); color: var(--card); margin-left:auto; }
+
+.chat-input-row{ display:flex; border-top: 1px solid var(--line); }
+.chat-input-row input{
+  flex:1;
+  padding: .75rem 1rem;
+  font-family: var(--body);
+  border:none;
+  outline:none;
+  background: var(--card);
+}
+.chat-input-row button{
+  font-family: var(--label);
+  font-size: .78rem;
+  border:none;
+  background: var(--accent);
+  color: var(--card);
+  padding: 0 1.1rem;
+  cursor:pointer;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 900px){
+  .detail-layout{ grid-template-columns: 1fr; }
+  .detail-cover{ max-width: 220px; margin: 0 auto 16px; }
+  #chatbot{ width: 90%; right: 5%; }
+  .cabinet-header{ padding: 1.6rem 1.2rem 0; }
+  main{ padding: 1.6rem 1.2rem 3rem; }
+}
+
+/* Accessibility: visible focus, reduced motion */
+button:focus-visible, input:focus-visible{
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce){
+  *{ animation: none !important; transition: none !important; }
+}
+
+/* ============================================================
+   PROFILE PAGE
+   ============================================================ */
+#profile-page{
+  max-width: 1360px;
+  margin: auto;
+  padding: 2.2rem 2.4rem 4rem;
+  position: relative;
+  z-index: 1;
+}
+
+.signin-card{
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 28px 30px;
+  max-width: 520px;
+  box-shadow: var(--shadow-card);
+}
+.signin-card .detail-summary{ margin-bottom: 18px; }
+.signin-card .ledger-form{ margin-top: 0; }
+
+.profile-hdr{
+  display:flex;
+  align-items:center;
+  gap: 16px;
+  margin-bottom: 26px;
+  flex-wrap: wrap;
+}
+.profile-hdr-info{ flex:1; }
+
+.profile-avatar{
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #F3E2C6, var(--accent-tint) 45%, var(--accent) 100%);
+  color: var(--card);
+  display:flex; align-items:center; justify-content:center;
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-card);
+  flex-shrink: 0;
+}
+
+.profile-stats{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 14px;
+  margin-bottom: 30px;
+}
+.stat-card{
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  text-align: center;
+}
+.stat-num{
+  display:block;
+  font-family: var(--display);
+  font-size: 1.7rem;
+  font-weight: 600;
+  color: var(--accent-deep);
+}
+.stat-label{
+  font-family: var(--label);
+  font-size: .72rem;
+  color: var(--ink-soft);
+}
+
+.profile-grid{
+  margin-bottom: 30px;
+}
+.profile-grid.catalog-grid:empty{ display:none; }
+
+.profile-review-group{
+  margin-bottom: 18px;
+}
+.profile-review-group .ledger-entry{ padding-left: 2px; }
+
+</style>
+</head>
+<body>
+
+<!-- decorative organic backdrop, purely visual -->
+<div class="backdrop" aria-hidden="true">
+  <div class="blob blob-a"></div>
+  <div class="blob blob-b"></div>
+  <div class="blob blob-c"></div>
+  <div class="blob blob-d"></div>
+  <svg class="sprig" width="120" height="180" viewBox="0 0 120 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M60 175 C58 130 56 90 60 20" stroke="#B4623A" stroke-width="1.4" stroke-linecap="round" opacity="0.45"/>
+    <path d="M60 40 C40 30 24 34 14 50" stroke="#B4623A" stroke-width="1.2" stroke-linecap="round" opacity="0.4"/>
+    <path d="M60 70 C82 60 98 64 108 80" stroke="#B4623A" stroke-width="1.2" stroke-linecap="round" opacity="0.4"/>
+    <path d="M60 100 C40 92 26 96 16 112" stroke="#B4623A" stroke-width="1.2" stroke-linecap="round" opacity="0.4"/>
+    <path d="M60 20 C52 8 44 4 32 6" stroke="#B4623A" stroke-width="1.2" stroke-linecap="round" opacity="0.4"/>
+  </svg>
+  <svg class="quill" width="90" height="90" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M78 8 C58 14 24 40 12 78" stroke="#B4623A" stroke-width="1.4" stroke-linecap="round" opacity="0.4"/>
+    <path d="M78 8 C74 20 70 30 78 8" stroke="#B4623A" stroke-width="1.2" opacity="0.4"/>
+  </svg>
+</div>
+
+<div class="cabinet">
+
+  <header class="cabinet-header">
+    <div class="brand">
+      <div class="brand-plate">Book Genie</div>
+      <div class="brand-sub">Lending Library &amp; Card Catalog</div>
+    </div>
+    <nav class="drawer-tabs" id="drawerTabs">
+      <button class="tab active" data-view="home">Home</button>
+      <button class="tab" data-view="recs">Recommendations</button>
+      <button class="tab" data-view="reading">Reading list</button>
+      <button class="tab" data-view="profile">Profile</button>
+    </nav>
+  </header>
+
+  <main id="home-page">
+
+    <div class="catalog-search">
+      <label for="searchInput" class="typed-label">Search the catalog</label>
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="Try a title, an author, or a genre…"
+        oninput="filterBooks()"
+      />
+    </div>
+
+    <div id="genre-filter" class="genre-tabs"></div>
+
+    <div class="section-row">
+      <h2 class="section-heading" id="sectionHeading">Top picks</h2>
+      <span class="section-count" id="sectionCount"></span>
+    </div>
+
+    <div id="books-grid" class="catalog-grid"></div>
+
+  </main>
+
+  <section id="profile-page" style="display:none;">
+    <div id="profileContent"></div>
+  </section>
+
+</div>
+
+<!-- Pulled card overlay -->
+<div id="cardOverlay" class="card-overlay" aria-hidden="true">
+  <div class="overlay-backdrop" onclick="closeModal()"></div>
+  <div class="pulled-card">
+    <button class="return-card" onclick="closeModal()">
+      <span>&larr;</span> Return card to drawer
+    </button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<button id="chat-fab" onclick="toggleChat()">
+  <span class="genie-badge">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M4 20c0-3 2-4 4-4h8c2 0 4 1 4 4" stroke="#FBF7EF" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M6 16c-1.5-2.5-1-6 2-8" stroke="#FBF7EF" stroke-width="1.4" stroke-linecap="round"/>
+      <ellipse cx="12" cy="10" rx="5.2" ry="4.2" fill="#FBF7EF"/>
+      <path d="M17 9c2 .3 3.2 1.6 3 3.4" stroke="#FBF7EF" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>
+    </svg>
+  </span>
+  Genie
+</button>
+
+<div id="chatbot">
+  <div class="chat-hdr">
+    <span class="genie-badge small">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="12" cy="10" rx="5.2" ry="4.2" fill="#FBF7EF"/>
+      </svg>
+    </span>
+    <div class="chat-hdr-title">Genie</div>
+    <button class="chat-close" onclick="toggleChat()">&times;</button>
+  </div>
+  <div class="chat-sub">Your wish is my command — ask about any book on the shelves.</div>
+  <div id="chat-msgs"></div>
+  <div class="chat-input-row">
+    <input type="text" id="chat-input" placeholder="Ask about a book or genre…" onkeydown="if(event.key==='Enter')sendChat()"/>
+    <button onclick="sendChat()">Ask</button>
+  </div>
+</div>
+
+<script>
+const EMBEDDED_BOOKS = [{"Title": "1984", "Author": "George Orwell", "Genre": "Dystopian", "Publication Year": "1949", "Summary": "A totalitarian future where surveillance controls everything.", "ISBN": "9780451524935", "Cover": "https://covers.openlibrary.org/b/isbn/9780451524935-L.jpg"}, {"Title": "Animal Farm", "Author": "George Orwell", "Genre": "Political Satire", "Publication Year": "1945", "Summary": "Animals overthrow humans but face corruption of power.", "ISBN": "9780451526342", "Cover": "https://covers.openlibrary.org/b/isbn/9780451526342-L.jpg"}, {"Title": "To Kill a Mockingbird", "Author": "Harper Lee", "Genre": "Fiction", "Publication Year": "1960", "Summary": "Justice and racism in the American South.", "ISBN": "9780061120084", "Cover": "https://covers.openlibrary.org/b/isbn/9780061120084-L.jpg"}, {"Title": "The Great Gatsby", "Author": "F. Scott Fitzgerald", "Genre": "Classic", "Publication Year": "1925", "Summary": "A tragic story of wealth, love, and illusion.", "ISBN": "9780743273565", "Cover": "https://covers.openlibrary.org/b/isbn/9780743273565-L.jpg"}, {"Title": "Pride and Prejudice", "Author": "Jane Austen", "Genre": "Romance", "Publication Year": "1813", "Summary": "Love and misunderstanding in high society.", "ISBN": "9780141439518", "Cover": "https://covers.openlibrary.org/b/isbn/9780141439518-L.jpg"}, {"Title": "Wuthering Heights", "Author": "Emily Brontë", "Genre": "Gothic", "Publication Year": "1847", "Summary": "A dark tale of love and revenge on the moors.", "ISBN": "9780141439556", "Cover": "https://covers.openlibrary.org/b/isbn/9780141439556-L.jpg"}, {"Title": "Jane Eyre", "Author": "Charlotte Brontë", "Genre": "Gothic Romance", "Publication Year": "1847", "Summary": "An orphaned girl’s journey to independence and love.", "ISBN": "9780141441146", "Cover": "https://covers.openlibrary.org/b/isbn/9780141441146-L.jpg"}, {"Title": "Frankenstein", "Author": "Mary Shelley", "Genre": "Gothic Horror", "Publication Year": "1818", "Summary": "A scientist creates a creature with tragic consequences.", "ISBN": "9780141439471", "Cover": "https://covers.openlibrary.org/b/isbn/9780141439471-L.jpg"}, {"Title": "Dracula", "Author": "Bram Stoker", "Genre": "Horror", "Publication Year": "1897", "Summary": "The original vampire tale.", "ISBN": "9780486411095", "Cover": "https://covers.openlibrary.org/b/isbn/9780486411095-L.jpg"}, {"Title": "The Picture of Dorian Gray", "Author": "Oscar Wilde", "Genre": "Philosophical Fiction", "Publication Year": "1890", "Summary": "A man stays young while his portrait ages with his sins.", "ISBN": "9780486278070", "Cover": "https://covers.openlibrary.org/b/isbn/9780486278070-L.jpg"}, {"Title": "Moby Dick", "Author": "Herman Melville", "Genre": "Adventure", "Publication Year": "1851", "Summary": "A captain’s obsession with a giant white whale.", "ISBN": "9780142437247", "Cover": "https://covers.openlibrary.org/b/isbn/9780142437247-L.jpg"}, {"Title": "The Odyssey", "Author": "Homer", "Genre": "Epic", "Publication Year": "800 BC", "Summary": "Odysseus’s long journey home after war.", "ISBN": "9780140268867", "Cover": "https://covers.openlibrary.org/b/isbn/9780140268867-L.jpg"}, {"Title": "The Iliad", "Author": "Homer", "Genre": "Epic", "Publication Year": "750 BC", "Summary": "The story of the Trojan War and its heroes.", "ISBN": "9780140275360", "Cover": "https://covers.openlibrary.org/b/isbn/9780140275360-L.jpg"}, {"Title": "The Hobbit", "Author": "J.R.R. Tolkien", "Genre": "Fantasy", "Publication Year": "1937", "Summary": "A hobbit goes on an unexpected adventure.", "ISBN": "9780547928227", "Cover": "https://covers.openlibrary.org/b/isbn/9780547928227-L.jpg"}, {"Title": "The Lord of the Rings", "Author": "J.R.R. Tolkien", "Genre": "Fantasy", "Publication Year": "1954", "Summary": "A quest to destroy a powerful ring.", "ISBN": "9780544003415", "Cover": "https://covers.openlibrary.org/b/isbn/9780544003415-L.jpg"}, {"Title": "Harry Potter and the Sorcerer's Stone", "Author": "J.K. Rowling", "Genre": "Fantasy", "Publication Year": "1997", "Summary": "A boy discovers he is a wizard.", "ISBN": "9780747532743", "Cover": "https://covers.openlibrary.org/b/isbn/9780747532743-L.jpg"}, {"Title": "The Hunger Games", "Author": "Suzanne Collins", "Genre": "Dystopian", "Publication Year": "2008", "Summary": "Kids fight in a televised survival game.", "ISBN": "9780439023528", "Cover": "https://covers.openlibrary.org/b/isbn/9780439023528-L.jpg"}, {"Title": "Divergent", "Author": "Veronica Roth", "Genre": "Dystopian", "Publication Year": "2011", "Summary": "A society divided into factions.", "ISBN": "9780062024039", "Cover": "https://covers.openlibrary.org/b/isbn/9780062024039-L.jpg"}, {"Title": "The Maze Runner", "Author": "James Dashner", "Genre": "Dystopian", "Publication Year": "2009", "Summary": "Teenagers trapped in a deadly maze.", "ISBN": "9780385737944", "Cover": "https://covers.openlibrary.org/b/isbn/9780385737944-L.jpg"}, {"Title": "Gone Girl", "Author": "Gillian Flynn", "Genre": "Thriller", "Publication Year": "2012", "Summary": "A missing wife mystery with dark twists.", "ISBN": "9780307588371", "Cover": "https://covers.openlibrary.org/b/isbn/9780307588371-L.jpg"}, {"Title": "The Girl on the Train", "Author": "Paula Hawkins", "Genre": "Thriller", "Publication Year": "2015", "Summary": "A woman witnesses something suspicious.", "ISBN": "9781594634024", "Cover": "https://covers.openlibrary.org/b/isbn/9781594634024-L.jpg"}, {"Title": "The Silent Patient", "Author": "Alex Michaelides", "Genre": "Psychological Thriller", "Publication Year": "2019", "Summary": "A woman stops speaking after a crime.", "ISBN": "9781250301697", "Cover": "https://covers.openlibrary.org/b/isbn/9781250301697-L.jpg"}, {"Title": "It", "Author": "Stephen King", "Genre": "Horror", "Publication Year": "1986", "Summary": "A terrifying entity haunts a town.", "ISBN": "9781501142970", "Cover": "https://covers.openlibrary.org/b/isbn/9781501142970-L.jpg"}, {"Title": "The Shining", "Author": "Stephen King", "Genre": "Horror", "Publication Year": "1977", "Summary": "A hotel slowly drives a man insane.", "ISBN": "9780307743657", "Cover": "https://covers.openlibrary.org/b/isbn/9780307743657-L.jpg"}, {"Title": "Dune", "Author": "Frank Herbert", "Genre": "Science Fiction", "Publication Year": "1965", "Summary": "A desert planet controls the universe.", "ISBN": "9780441172719", "Cover": "https://covers.openlibrary.org/b/isbn/9780441172719-L.jpg"}, {"Title": "Foundation", "Author": "Isaac Asimov", "Genre": "Science Fiction", "Publication Year": "1951", "Summary": "The fall of a galactic empire.", "ISBN": "9780553293357", "Cover": "https://covers.openlibrary.org/b/isbn/9780553293357-L.jpg"}, {"Title": "Neuromancer", "Author": "William Gibson", "Genre": "Cyberpunk", "Publication Year": "1984", "Summary": "A hacker enters cyberspace.", "ISBN": "9780441569595", "Cover": "https://covers.openlibrary.org/b/isbn/9780441569595-L.jpg"}, {"Title": "Sapiens", "Author": "Yuval Noah Harari", "Genre": "Non-Fiction", "Publication Year": "2011", "Summary": "A history of humankind.", "ISBN": "9780062316097", "Cover": "https://covers.openlibrary.org/b/isbn/9780062316097-L.jpg"}, {"Title": "Homo Deus", "Author": "Yuval Noah Harari", "Genre": "Non-Fiction", "Publication Year": "2015", "Summary": "Future of human evolution.", "ISBN": "9780062464316", "Cover": "https://covers.openlibrary.org/b/isbn/9780062464316-L.jpg"}, {"Title": "Atomic Habits", "Author": "James Clear", "Genre": "Self-Help", "Publication Year": "2018", "Summary": "Build better habits easily.", "ISBN": "9780735211292", "Cover": "https://covers.openlibrary.org/b/isbn/9780735211292-L.jpg"}, {"Title": "Deep Work", "Author": "Cal Newport", "Genre": "Self-Help", "Publication Year": "2016", "Summary": "Focus without distraction.", "ISBN": "9781455586691", "Cover": "https://covers.openlibrary.org/b/isbn/9781455586691-L.jpg"}, {"Title": "The Power of Habit", "Author": "Charles Duhigg", "Genre": "Self-Help", "Publication Year": "2012", "Summary": "How habits shape life.", "ISBN": "9780812981605", "Cover": "https://covers.openlibrary.org/b/isbn/9780812981605-L.jpg"}, {"Title": "Rich Dad Poor Dad", "Author": "Robert Kiyosaki", "Genre": "Finance", "Publication Year": "1997", "Summary": "Lessons about money and investing.", "ISBN": "9781612680194", "Cover": "https://covers.openlibrary.org/b/isbn/9781612680194-L.jpg"}, {"Title": "The Alchemist", "Author": "Paulo Coelho", "Genre": "Adventure", "Publication Year": "1988", "Summary": "Follow your destiny.", "ISBN": "9780061122415", "Cover": "https://covers.openlibrary.org/b/isbn/9780061122415-L.jpg"}, {"Title": "The Catcher in the Rye", "Author": "J.D. Salinger", "Genre": "Coming-of-Age", "Publication Year": "1951", "Summary": "A teenager struggles with alienation and identity.", "ISBN": "9780316769488", "Cover": "https://covers.openlibrary.org/b/isbn/9780316769488-L.jpg"}, {"Title": "Brave New World", "Author": "Aldous Huxley", "Genre": "Dystopian", "Publication Year": "1932", "Summary": "A future society controlled by technology and conditioning.", "ISBN": "9780060850524", "Cover": "https://covers.openlibrary.org/b/isbn/9780060850524-L.jpg"}, {"Title": "Life of Pi", "Author": "Yann Martel", "Genre": "Adventure", "Publication Year": "2001", "Summary": "A boy survives at sea with a tiger.", "ISBN": "9780156027328", "Cover": "https://covers.openlibrary.org/b/isbn/9780156027328-L.jpg"}, {"Title": "The Road", "Author": "Cormac McCarthy", "Genre": "Post-Apocalyptic", "Publication Year": "2006", "Summary": "A father and son survive in a destroyed world.", "ISBN": "9780307387899", "Cover": "https://covers.openlibrary.org/b/isbn/9780307387899-L.jpg"}, {"Title": "The Handmaid's Tale", "Author": "Margaret Atwood", "Genre": "Dystopian", "Publication Year": "1985", "Summary": "A society where women lose their rights.", "ISBN": "9780385490818", "Cover": "https://covers.openlibrary.org/b/isbn/9780385490818-L.jpg"}, {"Title": "A Game of Thrones", "Author": "George R.R. Martin", "Genre": "Fantasy", "Publication Year": "1996", "Summary": "Noble families fight for control of the Iron Throne.", "ISBN": "9780553103540", "Cover": "https://covers.openlibrary.org/b/isbn/9780553103540-L.jpg"}, {"Title": "The Name of the Wind", "Author": "Patrick Rothfuss", "Genre": "Fantasy", "Publication Year": "2007", "Summary": "A gifted young man becomes a legendary wizard.", "ISBN": "9780756404741", "Cover": "https://covers.openlibrary.org/b/isbn/9780756404741-L.jpg"}, {"Title": "Mistborn: The Final Empire", "Author": "Brandon Sanderson", "Genre": "Fantasy", "Publication Year": "2006", "Summary": "A world ruled by an immortal emperor.", "ISBN": "9780765311788", "Cover": "https://covers.openlibrary.org/b/isbn/9780765311788-L.jpg"}, {"Title": "The Martian", "Author": "Andy Weir", "Genre": "Science Fiction", "Publication Year": "2011", "Summary": "An astronaut survives alone on Mars.", "ISBN": "9780804139021", "Cover": "https://covers.openlibrary.org/b/isbn/9780804139021-L.jpg"}, {"Title": "Ready Player One", "Author": "Ernest Cline", "Genre": "Science Fiction", "Publication Year": "2011", "Summary": "A virtual reality treasure hunt.", "ISBN": "9780307887443", "Cover": "https://covers.openlibrary.org/b/isbn/9780307887443-L.jpg"}, {"Title": "The Secret", "Author": "Rhonda Byrne", "Genre": "Self-Help", "Publication Year": "2006", "Summary": "The power of positive thinking.", "ISBN": "9781582701707", "Cover": "https://covers.openlibrary.org/b/isbn/9781582701707-L.jpg"}, {"Title": "Educated", "Author": "Tara Westover", "Genre": "Memoir", "Publication Year": "2018", "Summary": "A girl escapes isolation through education.", "ISBN": "9780399590504", "Cover": "https://covers.openlibrary.org/b/isbn/9780399590504-L.jpg"}, {"Title": "Becoming", "Author": "Michelle Obama", "Genre": "Memoir", "Publication Year": "2018", "Summary": "The life story of Michelle Obama.", "ISBN": "9781524763138", "Cover": "https://covers.openlibrary.org/b/isbn/9781524763138-L.jpg"}, {"Title": "The Subtle Art of Not Giving a F*ck", "Author": "Mark Manson", "Genre": "Self-Help", "Publication Year": "2016", "Summary": "A counterintuitive approach to living better.", "ISBN": "9780062457714", "Cover": "https://covers.openlibrary.org/b/isbn/9780062457714-L.jpg"}, {"Title": "Sherlock Holmes: A Study in Scarlet", "Author": "Arthur Conan Doyle", "Genre": "Mystery", "Publication Year": "1887", "Summary": "The first case of Sherlock Holmes.", "ISBN": "9780140439083", "Cover": "https://covers.openlibrary.org/b/isbn/9780140439083-L.jpg"}, {"Title": "The Da Vinci Code", "Author": "Dan Brown", "Genre": "Mystery Thriller", "Publication Year": "2003", "Summary": "A secret hidden in religious history.", "ISBN": "9780307474278", "Cover": "https://covers.openlibrary.org/b/isbn/9780307474278-L.jpg"}, {"Title": "Inferno", "Author": "Dan Brown", "Genre": "Thriller", "Publication Year": "2013", "Summary": "A race to stop a global catastrophe.", "ISBN": "9780804172264", "Cover": "https://covers.openlibrary.org/b/isbn/9780804172264-L.jpg"}, {"Title": "The Old Man and the Sea", "Author": "Ernest Hemingway", "Genre": "Classic", "Publication Year": "1952", "Summary": "A fisherman struggles with a giant marlin.", "ISBN": "9780684801223", "Cover": "https://covers.openlibrary.org/b/isbn/9780684801223-L.jpg"}, {"Title": "The Kite Runner", "Author": "Khaled Hosseini", "Genre": "Drama", "Publication Year": "2003", "Summary": "Friendship, guilt, and redemption.", "ISBN": "9781594631931", "Cover": "https://covers.openlibrary.org/b/isbn/9781594631931-L.jpg"}, {"Title": "The Book Thief", "Author": "Markus Zusak", "Genre": "Historical Fiction", "Publication Year": "2005", "Summary": "Books during World War II save a girl.", "ISBN": "9780375842207", "Cover": "https://covers.openlibrary.org/b/isbn/9780375842207-L.jpg"}, {"Title": "The Bell Jar", "Author": "Sylvia Plath", "Genre": "Psychological Fiction", "Publication Year": "1963", "Summary": "A young woman struggles with mental health and identity.", "ISBN": "9780060837020", "Cover": "https://covers.openlibrary.org/b/isbn/9780060837020-L.jpg"}, {"Title": "The Goldfinch", "Author": "Donna Tartt", "Genre": "Literary Fiction", "Publication Year": "2013", "Summary": "A boy survives tragedy and clings to a stolen painting.", "ISBN": "9780316055444", "Cover": "https://covers.openlibrary.org/b/isbn/9780316055444-L.jpg"}, {"Title": "Shutter Island", "Author": "Dennis Lehane", "Genre": "Psychological Thriller", "Publication Year": "2003", "Summary": "A U.S. Marshal investigates a mysterious disappearance.", "ISBN": "9780553816716", "Cover": "https://covers.openlibrary.org/b/isbn/9780553816716-L.jpg"}, {"Title": "The Girl with the Dragon Tattoo", "Author": "Stieg Larsson", "Genre": "Crime Thriller", "Publication Year": "2005", "Summary": "A journalist and hacker solve a dark family mystery.", "ISBN": "9780307454546", "Cover": "https://covers.openlibrary.org/b/isbn/9780307454546-L.jpg"}, {"Title": "The Name of the Rose", "Author": "Umberto Eco", "Genre": "Historical Mystery", "Publication Year": "1980", "Summary": "A monk investigates murders in a medieval abbey.", "ISBN": "9780156001311", "Cover": "https://covers.openlibrary.org/b/isbn/9780156001311-L.jpg"}, {"Title": "The Midnight Library", "Author": "Matt Haig", "Genre": "Philosophical Fiction", "Publication Year": "2020", "Summary": "A library between life and death shows alternate lives.", "ISBN": "9780525559474", "Cover": "https://covers.openlibrary.org/b/isbn/9780525559474-L.jpg"}, {"Title": "Project Hail Mary", "Author": "Andy Weir", "Genre": "Science Fiction", "Publication Year": "2021", "Summary": "A lone astronaut tries to save humanity.", "ISBN": "9780593135204", "Cover": "https://covers.openlibrary.org/b/isbn/9780593135204-L.jpg"}, {"Title": "The Three-Body Problem", "Author": "Liu Cixin", "Genre": "Science Fiction", "Publication Year": "2006", "Summary": "Humanity makes contact with an alien civilization.", "ISBN": "9780765382030", "Cover": "https://covers.openlibrary.org/b/isbn/9780765382030-L.jpg"}, {"Title": "The Four Agreements", "Author": "Don Miguel Ruiz", "Genre": "Self-Help", "Publication Year": "1997", "Summary": "A guide to personal freedom and happiness.", "ISBN": "9781878424310", "Cover": "https://covers.openlibrary.org/b/isbn/9781878424310-L.jpg"}, {"Title": "Think and Grow Rich", "Author": "Napoleon Hill", "Genre": "Self-Help", "Publication Year": "1937", "Summary": "Principles of success and wealth building.", "ISBN": "9781585424337", "Cover": "https://covers.openlibrary.org/b/isbn/9781585424337-L.jpg"}, {"Title": "The Art of War", "Author": "Sun Tzu", "Genre": "Philosophy", "Publication Year": "5th century BC", "Summary": "Ancient strategies for warfare and leadership.", "ISBN": "9781599869773", "Cover": "https://covers.openlibrary.org/b/isbn/9781599869773-L.jpg"}, {"Title": "The Alchemist (Illustrated Edition)", "Author": "Paulo Coelho", "Genre": "Adventure", "Publication Year": "1988", "Summary": "A symbolic journey of destiny and purpose.", "ISBN": "9780061122415", "Cover": "https://covers.openlibrary.org/b/isbn/9780061122415-L.jpg"}, {"Title": "A Thousand Splendid Suns", "Author": "Khaled Hosseini", "Genre": "Drama", "Publication Year": "2007", "Summary": "Two women's lives in war-torn Afghanistan.", "ISBN": "9781594483851", "Cover": "https://covers.openlibrary.org/b/isbn/9781594483851-L.jpg"}, {"Title": "Norwegian Wood", "Author": "Haruki Murakami", "Genre": "Literary Fiction", "Publication Year": "1987", "Summary": "A nostalgic story of love and loss.", "ISBN": "9780375704024", "Cover": "https://covers.openlibrary.org/b/isbn/9780375704024-L.jpg"}, {"Title": "Kafka on the Shore", "Author": "Haruki Murakami", "Genre": "Magical Realism", "Publication Year": "2002", "Summary": "A surreal journey of destiny and identity.", "ISBN": "9781400079278", "Cover": "https://covers.openlibrary.org/b/isbn/9781400079278-L.jpg"}, {"Title": "The Secret Garden", "Author": "Frances Hodgson Burnett", "Genre": "Classic", "Publication Year": "1911", "Summary": "A hidden garden transforms a lonely girl.", "ISBN": "9780142437056", "Cover": "https://covers.openlibrary.org/b/isbn/9780142437056-L.jpg"}, {"Title": "Little Women", "Author": "Louisa May Alcott", "Genre": "Classic", "Publication Year": "1868", "Summary": "The lives of four sisters growing up.", "ISBN": "9780147514011", "Cover": "https://covers.openlibrary.org/b/isbn/9780147514011-L.jpg"}, {"Title": "The Outsiders", "Author": "S.E. Hinton", "Genre": "Coming-of-Age", "Publication Year": "1967", "Summary": "Teenage gang rivalry and friendship.", "ISBN": "9780140385724", "Cover": "https://covers.openlibrary.org/b/isbn/9780140385724-L.jpg"}, {"Title": "The Fault in Our Stars (Alternate Edition)", "Author": "John Green", "Genre": "Romance", "Publication Year": "2012", "Summary": "Love story between two teenagers with illness.", "ISBN": "9780142424179", "Cover": "https://covers.openlibrary.org/b/isbn/9780142424179-L.jpg"}, {"Title": "Eragon", "Author": "Christopher Paolini", "Genre": "Fantasy", "Publication Year": "2002", "Summary": "A boy discovers a dragon egg.", "ISBN": "9780375826696", "Cover": "https://covers.openlibrary.org/b/isbn/9780375826696-L.jpg"}, {"Title": "The Way of Kings", "Author": "Brandon Sanderson", "Genre": "Fantasy", "Publication Year": "2010", "Summary": "Epic fantasy with magical storms and ancient secrets.", "ISBN": "9780765326355", "Cover": "https://covers.openlibrary.org/b/isbn/9780765326355-L.jpg"}, {"Title": "The Eye of the World", "Author": "Robert Jordan", "Genre": "Fantasy", "Publication Year": "1990", "Summary": "The beginning of the Wheel of Time.", "ISBN": "9780812511819", "Cover": "https://covers.openlibrary.org/b/isbn/9780812511819-L.jpg"}, {"Title": "Ender's Game", "Author": "Orson Scott Card", "Genre": "Science Fiction", "Publication Year": "1985", "Summary": "A child genius is trained to fight aliens.", "ISBN": "9780812550702", "Cover": "https://covers.openlibrary.org/b/isbn/9780812550702-L.jpg"}, {"Title": "Snow Crash", "Author": "Neal Stephenson", "Genre": "Science Fiction", "Publication Year": "1992", "Summary": "A hacker battles a digital threat.", "ISBN": "9780553380958", "Cover": "https://covers.openlibrary.org/b/isbn/9780553380958-L.jpg"}, {"Title": "Hyperion", "Author": "Dan Simmons", "Genre": "Science Fiction", "Publication Year": "1989", "Summary": "Pilgrims travel to meet the mysterious Shrike.", "ISBN": "9780553283686", "Cover": "https://covers.openlibrary.org/b/isbn/9780553283686-L.jpg"}, {"Title": "The Reversal", "Author": "Michael Connelly", "Genre": "Thriller", "Publication Year": "2010", "Summary": "A lawyer reopens a shocking murder case.", "ISBN": "9780316069519", "Cover": "https://covers.openlibrary.org/b/isbn/9780316069519-L.jpg"}, {"Title": "Before I Go To Sleep", "Author": "S.J. Watson", "Genre": "Thriller", "Publication Year": "2011", "Summary": "A woman loses her memory every day.", "ISBN": "9780062060556", "Cover": "https://covers.openlibrary.org/b/isbn/9780062060556-L.jpg"}, {"Title": "Pet Sematary", "Author": "Stephen King", "Genre": "Horror", "Publication Year": "1983", "Summary": "A burial ground brings the dead back.", "ISBN": "9781501156700", "Cover": "https://covers.openlibrary.org/b/isbn/9781501156700-L.jpg"}, {"Title": "Bird Box", "Author": "Josh Malerman", "Genre": "Horror", "Publication Year": "2014", "Summary": "People must survive without seeing.", "ISBN": "9780062259660", "Cover": "https://covers.openlibrary.org/b/isbn/9780062259660-L.jpg"}];
+
+let books = [];
+let filteredBooks = [];
+let currentBook = null;
+let currentView = "home";
+
+const STORE_KEY = "book-genie-catalog-state";
+
+/* ---------- persisted per-book state (rating / reviews / flags) ---------- */
+
+function loadStore(){
+  try{
+    return JSON.parse(localStorage.getItem(STORE_KEY)) || {};
+  }catch(e){
+    return {};
+  }
+}
+
+function saveStore(store){
+  try{
+    localStorage.setItem(STORE_KEY, JSON.stringify(store));
+  }catch(e){
+    console.warn("Could not save catalog state:", e);
+  }
+}
+
+function getBookState(isbn){
+  const store = loadStore();
+  return store[isbn] || { rating: 0, reviews: [], reading: false, favorite: false };
+}
+
+function updateBookState(isbn, patch){
+  const store = loadStore();
+  const current = store[isbn] || { rating: 0, reviews: [], reading: false, favorite: false };
+  store[isbn] = { ...current, ...patch };
+  saveStore(store);
+  return store[isbn];
+}
+
+/* ---------- local profile (NOT a secure account — see note below) ---------- */
+/* There's no server here, so this can only be a local, on-this-device
+   identity: a display name saved in this browser's storage. It personalizes
+   the shelf and labels reviews with a name; it does not protect data from
+   anyone else using this same browser, and it does not sync between devices. */
+
+const PROFILE_KEY = "book-genie-profile";
+
+function getProfile(){
+  try{
+    return JSON.parse(localStorage.getItem(PROFILE_KEY));
+  }catch(e){
+    return null;
+  }
+}
+
+function saveProfile(name){
+  const profile = {
+    name,
+    joined: new Date().toLocaleDateString(undefined, { month: "short", year: "numeric" })
+  };
+  try{
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+  }catch(e){
+    console.warn("Could not save profile:", e);
+  }
+  return profile;
+}
+
+function clearProfile(){
+  try{ localStorage.removeItem(PROFILE_KEY); }catch(e){}
+}
+
+
+
+document.addEventListener("DOMContentLoaded", () => {
+  books = EMBEDDED_BOOKS;
+  filteredBooks = books;
+
+  renderGenreFilters();
+  renderBooks(filteredBooks, "Top picks");
+  setupNav();
+});
+
+function setupNav(){
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+
+      if (tab.dataset.view === "profile") {
+        currentView = "profile";
+        document.getElementById("home-page").style.display = "none";
+        document.getElementById("profile-page").style.display = "block";
+        renderProfile();
+        return;
+      }
+
+      document.getElementById("home-page").style.display = "block";
+      document.getElementById("profile-page").style.display = "none";
+
+      document.querySelectorAll(".genre-btn").forEach(b => b.classList.remove("active"));
+      document.querySelector(".genre-btn")?.classList.add("active");
+      document.getElementById("searchInput").value = "";
+
+      if (tab.dataset.view === "recs") {
+        currentView = "recs";
+        renderBooks(getRecommendedBooks(), "Recommended for you");
+      } else if (tab.dataset.view === "reading") {
+        currentView = "reading";
+        renderBooks(getReadingListBooks(), "Your reading list");
+      } else {
+        currentView = "home";
+        renderBooks(books, "Top picks");
+      }
+    });
+  });
+}
+
+function getRecommendedBooks(){
+  const seen = new Set();
+  const picks = [];
+  books.forEach(book => {
+    if (!seen.has(book.Genre)) {
+      seen.add(book.Genre);
+      picks.push(book);
+    }
+  });
+  return picks;
+}
+
+function getReadingListBooks(){
+  return books.filter(book => getBookState(book.ISBN).reading);
+}
+
+function getViewSource(){
+  if (currentView === "recs") return getRecommendedBooks();
+  if (currentView === "reading") return getReadingListBooks();
+  return books;
+}
+
+function currentHeading(){
+  if (currentView === "recs") return "Recommended for you";
+  if (currentView === "reading") return "Your reading list";
+  return "Top picks";
+}
+
+/* ---------- rendering the catalog grid ---------- */
+
+function renderBooks(bookList, heading){
+  const grid = document.getElementById("books-grid");
+  grid.innerHTML = "";
+
+  if (heading) {
+    document.getElementById("sectionHeading").textContent = heading;
+  }
+  document.getElementById("sectionCount").textContent =
+    bookList.length === 1 ? "1 card" : `${bookList.length} cards`;
+
+  if (bookList.length === 0) {
+    const emptyMessage = currentView === "reading"
+      ? "Your reading list is empty. Open a book and tap \u201cAdd to reading list\u201d to save it here."
+      : "No cards match that search. Try another title, author, or genre.";
+    grid.innerHTML = `<div class="ledger-empty">${emptyMessage}</div>`;
+    return;
+  }
+
+  bookList.forEach(book => {
+    grid.appendChild(buildIndexCard(book));
+  });
+}
+
+function buildIndexCard(book){
+  const card = document.createElement("div");
+  card.className = "index-card";
+
+  card.innerHTML = `
+    <div class="card-cover">
+      <img src="${getCover(book)}" alt="${book.Title}">
+    </div>
+    <div class="card-title">${book.Title}</div>
+    <div class="card-field">
+      <span class="field-label">Author</span>${book.Author}
+    </div>
+    <div class="card-meta-row">
+      <div class="card-field">
+        <span class="field-label">Genre</span>${book.Genre}
+      </div>
+      <div class="card-field">
+        <span class="field-label">Year</span>${book["Publication Year"]}
+      </div>
+    </div>
+    <button class="pull-card-btn">View details</button>
+  `;
+
+  attachCoverFallback(card.querySelector(".card-cover img"), book);
+  card.addEventListener("click", () => showBook(book));
+  return card;
+}
+
+function getCover(book){
+  if (book.Cover) return book.Cover;
+  return `https://covers.openlibrary.org/b/isbn/${book.ISBN}-L.jpg`;
+}
+
+/* A hand-drawn-feeling placeholder cover, generated locally — used whenever
+   the real cover art can't be reached, so a broken-image icon never shows. */
+const COVER_PALETTES = [
+  ["#EADFC6", "#B4623A"],
+  ["#F1E3C8", "#8C4726"],
+  ["#E3D2AE", "#6E4A2E"],
+  ["#E8CDA0", "#A8623E"],
+  ["#F5ECD9", "#7C4429"],
+  ["#DCC9A3", "#5B3A22"],
+];
+
+function hashString(str){
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+
+function wrapLines(text, maxChars){
+  const words = text.split(" ");
+  const lines = [];
+  let line = "";
+  words.forEach(word => {
+    if ((line + " " + word).trim().length > maxChars) {
+      lines.push(line.trim());
+      line = word;
+    } else {
+      line = (line + " " + word).trim();
+    }
+  });
+  if (line) lines.push(line);
+  return lines.slice(0, 4);
+}
+
+function escapeXml(str){
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function fallbackCover(title, author){
+  const [c1, c2] = COVER_PALETTES[hashString(title) % COVER_PALETTES.length];
+  const lines = wrapLines(title, 16);
+  const tspans = lines
+    .map((line, i) => `<tspan x="100" dy="${i === 0 ? 0 : 24}">${escapeXml(line)}</tspan>`)
+    .join("");
+
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 200 300">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="${c1}"/>
+          <stop offset="1" stop-color="${c2}"/>
+        </linearGradient>
+      </defs>
+      <rect width="200" height="300" fill="url(#g)"/>
+      <rect x="10" y="10" width="180" height="280" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+      <text x="100" y="${140 - (lines.length - 1) * 12}" text-anchor="middle" font-family="Georgia, serif" font-size="14" fill="#fff" font-style="italic">${tspans}</text>
+      <text x="100" y="270" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="rgba(255,255,255,0.8)">${escapeXml(author)}</text>
+    </svg>`;
+
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+function attachCoverFallback(imgEl, book){
+  imgEl.addEventListener("error", () => {
+    imgEl.src = fallbackCover(book.Title, book.Author);
+  }, { once: true });
+}
+
+function renderGenreFilters(){
+  const container = document.getElementById("genre-filter");
+  const genres = ["All", ...new Set(books.map(b => b.Genre))];
+
+  container.innerHTML = "";
+
+  genres.forEach(genre => {
+    const btn = document.createElement("button");
+    btn.className = "genre-btn";
+    if (genre === "All") btn.classList.add("active");
+    btn.textContent = genre;
+
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".genre-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      const source = getViewSource();
+      const filtered = genre === "All" ? source : source.filter(b => b.Genre === genre);
+      renderBooks(filtered, currentHeading());
+    });
+
+    container.appendChild(btn);
+  });
+}
+
+function filterBooks(){
+  const search = document.getElementById("searchInput").value.toLowerCase();
+  const source = getViewSource();
+
+  const results = source.filter(book =>
+    book.Title.toLowerCase().includes(search) ||
+    book.Author.toLowerCase().includes(search) ||
+    book.Genre.toLowerCase().includes(search)
+  );
+
+  renderBooks(results, currentHeading());
+}
+
+/* ---------- pulled-card detail overlay ---------- */
+
+function showBook(book){
+  currentBook = book;
+  const state = getBookState(book.ISBN);
+
+  const body = document.getElementById("modal-body");
+  body.innerHTML = `
+    <div class="detail-layout">
+      <div class="detail-cover">
+        <img src="${getCover(book)}" alt="${book.Title}" id="detailCoverImg">
+      </div>
+      <div class="detail-info">
+        <div class="detail-title">${book.Title}</div>
+        <div class="detail-author">${book.Author}</div>
+
+        <div class="detail-fields">
+          <div class="card-field"><span class="field-label">Genre</span>${book.Genre}</div>
+          <div class="card-field"><span class="field-label">Published</span>${book["Publication Year"]}</div>
+          <div class="card-field"><span class="field-label">ISBN</span>${book.ISBN}</div>
+        </div>
+
+        <div class="detail-notes-label">Card notes</div>
+        <p class="detail-summary">${book.Summary}</p>
+
+        <div class="stamp-rating">
+          <div class="stamp-rating-label">Due-date rating — stamp 1 to 5</div>
+          <div class="stamp-row" id="stampRow"></div>
+        </div>
+
+        <div class="action-row">
+          <button class="action-btn primary" onclick="askAboutBook()">Ask Genie</button>
+          <button class="action-btn ${state.reading ? "toggled" : ""}" id="readingBtn" onclick="toggleReading()">
+            ${state.reading ? "On reading list" : "Add to reading list"}
+          </button>
+          <button class="action-btn ${state.favorite ? "toggled" : ""}" id="favoriteBtn" onclick="toggleFavorite()">
+            ${state.favorite ? "Favorited" : "Add to favorites"}
+          </button>
+        </div>
+
+        <div class="ledger">
+          <div class="ledger-label">Checkout ledger — reader reviews</div>
+          <div id="ledgerEntries"></div>
+          <div class="ledger-form">
+            <input type="text" id="reviewInput" placeholder="Write a short review…" onkeydown="if(event.key==='Enter')submitReview()">
+            <button onclick="submitReview()">Stamp it</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  attachCoverFallback(document.getElementById("detailCoverImg"), book);
+  renderStamps(state.rating);
+  renderLedger(state.reviews);
+
+  document.getElementById("cardOverlay").classList.add("open");
+}
+
+function renderStamps(currentRating){
+  const row = document.getElementById("stampRow");
+  row.innerHTML = "";
+
+  for (let i = 1; i <= 5; i++) {
+    const btn = document.createElement("button");
+    btn.className = "stamp" + (i <= currentRating ? " stamped" : "");
+    btn.textContent = i;
+    btn.addEventListener("click", () => rateBook(i));
+    row.appendChild(btn);
+  }
+}
+
+function renderLedger(reviews){
+  const container = document.getElementById("ledgerEntries");
+
+  if (!reviews || reviews.length === 0) {
+    container.innerHTML = `<div class="ledger-empty">No entries yet. Be the first to check this one out.</div>`;
+    return;
+  }
+
+  container.innerHTML = reviews.map((text, i) => `
+    <div class="ledger-entry">
+      <span class="ledger-index">${String(i + 1).padStart(2, "0")}</span>
+      <span>${escapeHtml(text)}</span>
+    </div>
+  `).join("");
+}
+
+function escapeHtml(str){
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function closeModal(){
+  document.getElementById("cardOverlay").classList.remove("open");
+}
+
+/* ---------- actions (all in-card now, no alert/prompt) ---------- */
+
+function rateBook(value){
+  if (!currentBook) return;
+  const state = updateBookState(currentBook.ISBN, { rating: value });
+  renderStamps(state.rating);
+}
+
+function submitReview(){
+  if (!currentBook) return;
+  const input = document.getElementById("reviewInput");
+  const text = input.value.trim();
+  if (!text) return;
+
+  const state = getBookState(currentBook.ISBN);
+  const reviews = [...state.reviews, text];
+  const updated = updateBookState(currentBook.ISBN, { reviews });
+
+  input.value = "";
+  renderLedger(updated.reviews);
+}
+
+function toggleReading(){
+  if (!currentBook) return;
+  const state = getBookState(currentBook.ISBN);
+  const updated = updateBookState(currentBook.ISBN, { reading: !state.reading });
+
+  const btn = document.getElementById("readingBtn");
+  btn.textContent = updated.reading ? "On reading list" : "Add to reading list";
+  btn.classList.toggle("toggled", updated.reading);
+
+  if (currentView === "reading") {
+    renderBooks(getReadingListBooks(), "Your reading list");
+  }
+}
+
+function toggleFavorite(){
+  if (!currentBook) return;
+  const state = getBookState(currentBook.ISBN);
+  const updated = updateBookState(currentBook.ISBN, { favorite: !state.favorite });
+
+  const btn = document.getElementById("favoriteBtn");
+  btn.textContent = updated.favorite ? "Favorited" : "Add to favorites";
+  btn.classList.toggle("toggled", updated.favorite);
+}
+
+/* ---------- Genie chat ---------- */
+
+function askAboutBook(){
+  if (!currentBook) return;
+  closeModal();
+  document.getElementById("chatbot").classList.add("open");
+
+  addBotMessage(`Your wish is my command. Ask me anything about "${currentBook.Title}" by ${currentBook.Author}.`);
+}
+
+function toggleChat(){
+  const chatbot = document.getElementById("chatbot");
+  const opening = !chatbot.classList.contains("open");
+  chatbot.classList.toggle("open");
+
+  if (opening) {
+    const msgs = document.getElementById("chat-msgs");
+    if (msgs && msgs.children.length === 0) {
+      addBotMessage("Hello \u2014 rub the lamp and ask me about any title, author, or genre on these shelves.");
+    }
+    document.getElementById("chat-input")?.focus();
+  }
+}
+
+function sendChat(){
+  try {
+    const input = document.getElementById("chat-input");
+    const text = input.value.trim();
+    if (!text) return;
+
+    addUserMessage(text);
+    input.value = "";
+
+    setTimeout(() => {
+      try {
+        addBotMessage(getBotResponse(text));
+      } catch (err) {
+        console.error("Genie response error:", err);
+        addBotMessage("Something got tangled in the lamp smoke \u2014 try asking that a different way.");
+      }
+    }, 400);
+  } catch (err) {
+    console.error("Chat send error:", err);
+  }
+}
+
+function addUserMessage(message){
+  const container = document.getElementById("chat-msgs");
+  const div = document.createElement("div");
+  div.className = "message user";
+  div.textContent = message;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function addBotMessage(message){
+  const container = document.getElementById("chat-msgs");
+  const div = document.createElement("div");
+  div.className = "message bot";
+  div.textContent = message;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function shuffled(arr){
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function bookLine(book){
+  return `"${book.Title}" by ${book.Author} (${book["Publication Year"]}) — ${book.Summary}`;
+}
+
+// generic words that show up inside many titles/authors and would otherwise
+// cause false-positive matches (e.g. "book" inside "The Book Thief")
+const CHAT_STOPWORDS = new Set([
+  "book", "books", "story", "stories", "novel", "novels", "world", "house",
+  "light", "great", "little", "young", "short", "after", "about", "their",
+  "there", "which", "other", "first", "every", "people", "great", "life"
+]);
+
+// informal ways people describe a genre, mapped to the real genre strings
+// used in the catalog data — without this, "sci-fi" or "history" would never
+// match "Science Fiction" or "Historical Fiction"
+const GENRE_ALIASES = {
+  "history": "Historical Fiction",
+  "historical": "Historical Fiction",
+  "sci-fi": "Science Fiction",
+  "scifi": "Science Fiction",
+  "sci fi": "Science Fiction",
+  "self-help": "Self-Help",
+  "self help": "Self-Help",
+  "true crime": "Crime Thriller",
+  "crime": "Crime Thriller",
+  "dystopia": "Dystopian",
+  "apocalyptic": "Post-Apocalyptic",
+  "apocalypse": "Post-Apocalyptic",
+  "psychological": "Psychological Fiction",
+  "satire": "Political Satire",
+  "coming of age": "Coming-of-Age",
+  "coming-of-age": "Coming-of-Age",
+  "non-fiction": "Non-Fiction",
+  "nonfiction": "Non-Fiction",
+  "literary": "Literary Fiction",
+  "romantic": "Romance",
+  "scary": "Horror",
+  "spooky": "Horror"
+};
+
+// when someone asks for a broad genre, pull in closely related catalog
+// genres too, but only ones that are genuinely adjacent
+const RELATED_GENRES = {
+  "Romance": ["Romance", "Gothic Romance"],
+  "Horror": ["Horror", "Gothic Horror"],
+  "Mystery": ["Mystery", "Mystery Thriller", "Historical Mystery"],
+  "Thriller": ["Thriller", "Crime Thriller", "Mystery Thriller", "Psychological Thriller"],
+  "Historical Fiction": ["Historical Fiction", "Historical Mystery"],
+  "Science Fiction": ["Science Fiction", "Cyberpunk", "Post-Apocalyptic"],
+  "Fiction": ["Fiction", "Literary Fiction", "Philosophical Fiction", "Psychological Fiction"]
+};
+
+// remembers the last book we were actually talking about, so a bare
+// follow-up like "plot" or "who wrote it" can resolve without repeating
+// the title
+let chatContext = null;
+
+// a small number of catalog titles are also ordinary English words/pronouns
+// ("It") — matching those on plain substring would fire constantly on
+// completely unrelated sentences, so they require a word-boundary match
+const AMBIGUOUS_TITLES = new Set(["it"]);
+
+function escapeRegExp(str){
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function findExactBookMention(msg){
+  return books.find(b => {
+    const title = b.Title.toLowerCase();
+    const author = b.Author.toLowerCase();
+
+    if (AMBIGUOUS_TITLES.has(title)) {
+      // only match a one-word pronoun-like title with a real word boundary,
+      // and only when the author is also mentioned or it's quoted
+      const re = new RegExp(`\\b${escapeRegExp(title)}\\b`);
+      return (re.test(msg) && msg.includes(author)) || msg.includes(`"${title}"`);
+    }
+
+    const titleRe = new RegExp(`\\b${escapeRegExp(title)}\\b`);
+    return titleRe.test(msg) || msg.includes(author);
+  });
+}
+
+function findFuzzyBookMention(msg){
+  return books.find(b => {
+    const words = [...b.Title.toLowerCase().split(/\W+/), ...b.Author.toLowerCase().split(/\W+/)];
+    return words.some(w => w.length >= 6 && !CHAT_STOPWORDS.has(w) && msg.includes(w));
+  });
+}
+
+function matchGenre(msg){
+  const genres = [...new Set(books.map(b => b.Genre))];
+  let match = genres.find(g => msg.includes(g.toLowerCase()));
+  if (!match) {
+    const aliasKey = Object.keys(GENRE_ALIASES).find(a => msg.includes(a));
+    if (aliasKey && genres.includes(GENRE_ALIASES[aliasKey])) match = GENRE_ALIASES[aliasKey];
+  }
+  return match;
+}
+
+function respondAbout(book, type){
+  switch (type){
+    case "author":
+      return `${book.Title} was written by ${book.Author}, published in ${book["Publication Year"]}.`;
+    case "genre":
+      return `${book.Title} is filed under ${book.Genre}.`;
+    case "opinion":
+      return `I don't have personal opinions or reading experiences, but here's what's notable about ${book.Title}: it's a ${book.Genre.toLowerCase()} title from ${book["Publication Year"]} — ${book.Summary}`;
+    case "plot":
+    case "ending":
+    case "characters":
+    case "more":
+    default:
+      return `Here's what's on ${book.Title}'s card: ${book.Summary} That's the short catalog synopsis — I don't have a longer plot-by-plot breakdown stored for it, but I can tell you more about its genre, author, or how it compares to something else.`;
+  }
+}
+
+function compareBooks(a, b){
+  return `${a.Title} (${a.Genre}, ${a["Publication Year"]}) — ${a.Summary}\n\n`
+    + `${b.Title} (${b.Genre}, ${b["Publication Year"]}) — ${b.Summary}\n\n`
+    + `I don't have personal preferences, but if you're drawn to ${a.Genre.toLowerCase()}, ${a.Title} fits that better; for ${b.Genre.toLowerCase()}, go with ${b.Title}.`;
+}
+
+function getBotResponse(text){
+  const msg = text.toLowerCase().trim();
+
+  if (/^(hi|hello|hey|yo)\b/.test(msg)) {
+    return "Hello — ask me anything about a title, an author, or a genre on these shelves.";
+  }
+  if (msg.includes("who are you") || msg.includes("what are you")) {
+    return "I'm Genie, the librarian for this catalog. Ask me about a book, an author, or a genre, or say \"what can you do\" for ideas.";
+  }
+  if (/what can you do|your capabilities|help me\b/.test(msg)) {
+    return "I can help you explore the shelves! Try asking me to:\n"
+      + "\u2022 Find books by genre, e.g. \"got anything scary?\"\n"
+      + "\u2022 Tell you a book's plot, genre, or author\n"
+      + "\u2022 Compare two books, e.g. \"Jane Eyre or The Odyssey?\"\n"
+      + "\u2022 Recommend something from the catalog\n\n"
+      + "Once we're talking about a book, you can ask short follow-ups like \"plot\", \"who wrote it\", or \"tell me more\" and I'll know what you mean.";
+  }
+  if (msg.includes("thank")) {
+    return "Always glad to help you find a good read.";
+  }
+
+  // "X or Y" / "X vs Y" — a comparison, if we can find two distinct books
+  if (/\b(or|vs\.?|versus)\b/.test(msg)) {
+    const found = books.filter(b => msg.includes(b.Title.toLowerCase()));
+    const unique = [...new Set(found)];
+    if (unique.length >= 2) {
+      chatContext = unique[1];
+      return compareBooks(unique[0], unique[1]);
+    }
+  }
+
+  // does the message clearly introduce a specific book?
+  const namedBook = findExactBookMention(msg) || findFuzzyBookMention(msg);
+  if (namedBook) {
+    chatContext = namedBook;
+
+    if (/\bplot\b|\bwhat happens\b/.test(msg)) return respondAbout(namedBook, "plot");
+    if (/\bending\b|\bhow does it end\b/.test(msg)) return respondAbout(namedBook, "ending");
+    if (/\bgenre\b/.test(msg)) return respondAbout(namedBook, "genre");
+    if (/\bwho (wrote|is the author)|^author\b|\bauthor\b/.test(msg)) return respondAbout(namedBook, "author");
+    if (/\bcharacters?\b|\bmain character\b/.test(msg)) return respondAbout(namedBook, "characters");
+    if (/\bwhat do you think\b|\byour opinion\b|\bis it good\b|\bworth reading\b/.test(msg)) return respondAbout(namedBook, "opinion");
+
+    return bookLine(namedBook);
+  }
+
+  // no new book named — is this a short follow-up about the one we were just discussing?
+  if (chatContext) {
+    if (/\bplot\b|\bwhat happens\b/.test(msg)) return respondAbout(chatContext, "plot");
+    if (/\bending\b|\bhow does it end\b/.test(msg)) return respondAbout(chatContext, "ending");
+    if (/\bgenre\b/.test(msg)) return respondAbout(chatContext, "genre");
+    if (/\bwho (wrote|is the author)\b|^author\b|\bauthor\b/.test(msg)) return respondAbout(chatContext, "author");
+    if (/\bcharacters?\b|\bmain character\b/.test(msg)) return respondAbout(chatContext, "characters");
+    if (/\bwhat do you think\b|\byour opinion\b|\bis it good\b|\bworth reading\b/.test(msg)) return respondAbout(chatContext, "opinion");
+    if (/\btell me more\b|^more$/.test(msg)) return respondAbout(chatContext, "more");
+  }
+
+  // genre browsing / recommending
+  const genreMatch = matchGenre(msg);
+  const wantsRecommendation = /\b(recommend|suggest|something to read|good book|any books?|got anything)\b/.test(msg);
+
+  if (wantsRecommendation || genreMatch) {
+    const relatedList = genreMatch && RELATED_GENRES[genreMatch];
+    const pool = genreMatch
+      ? books.filter(b => (relatedList || [genreMatch]).includes(b.Genre))
+      : getRecommendedBooks();
+
+    if (genreMatch && pool.length === 0) {
+      return `I don't have anything filed under ${genreMatch} yet — try another genre?`;
+    }
+
+    const picks = shuffled(pool).slice(0, 3).map(b => `${b.Title} (${b.Genre})`).join(", ");
+    chatContext = null;
+
+    if (genreMatch && relatedList && relatedList.length > 1) {
+      return `From ${genreMatch} and closely related shelves, try: ${picks}.`;
+    }
+    if (genreMatch) {
+      return `From the ${genreMatch} shelf, try: ${picks}.`;
+    }
+    return `A few worth pulling from the drawer: ${picks}.`;
+  }
+
+  if (chatContext) {
+    return respondAbout(chatContext, "more");
+  }
+
+  return "I don't have a card for that one yet. Try naming a title, an author, or a genre from the catalog.";
+}
+
+/* ---------- profile page ---------- */
+
+function renderProfile(){
+  const container = document.getElementById("profileContent");
+  const profile = getProfile();
+
+  if (!profile) {
+    container.innerHTML = `
+      <div class="signin-card">
+        <h2 class="section-heading">Sign in to your shelf</h2>
+        <p class="detail-summary">
+          Pick a display name to personalize your reading list, favorites, and reviews on this device.
+          Worth knowing: this is a local, on-this-device profile only. There's no account server behind
+          it, so it can't protect your data from anyone else who uses this same browser, and it won't
+          follow you to another device. Real accounts would need a proper backend — happy to help with
+          that separately if you want it.
+        </p>
+        <div class="ledger-form">
+          <input type="text" id="signinName" placeholder="Your name" onkeydown="if(event.key==='Enter')handleSignIn()">
+          <button onclick="handleSignIn()">Sign in</button>
+        </div>
+      </div>
+    `;
+    document.getElementById("signinName")?.focus();
+    return;
+  }
+
+  const store = loadStore();
+  const readingList = books.filter(b => store[b.ISBN]?.reading);
+  const favorites = books.filter(b => store[b.ISBN]?.favorite);
+  const reviewedBooks = books.filter(b => (store[b.ISBN]?.reviews || []).length > 0);
+  const totalReviews = reviewedBooks.reduce((sum, b) => sum + store[b.ISBN].reviews.length, 0);
+  const ratedCount = books.filter(b => (store[b.ISBN]?.rating || 0) > 0).length;
+
+  container.innerHTML = `
+    <div class="profile-hdr">
+      <div class="profile-avatar">${escapeHtml(profile.name.charAt(0).toUpperCase())}</div>
+      <div class="profile-hdr-info">
+        <div class="detail-title">${escapeHtml(profile.name)}</div>
+        <div class="detail-author">On this device since ${escapeHtml(profile.joined)}</div>
+      </div>
+      <button class="action-btn" onclick="handleSignOut()">Sign out</button>
+    </div>
+
+    <div class="profile-stats">
+      <div class="stat-card"><span class="stat-num">${readingList.length}</span><span class="stat-label">Reading list</span></div>
+      <div class="stat-card"><span class="stat-num">${favorites.length}</span><span class="stat-label">Favorites</span></div>
+      <div class="stat-card"><span class="stat-num">${ratedCount}</span><span class="stat-label">Rated</span></div>
+      <div class="stat-card"><span class="stat-num">${totalReviews}</span><span class="stat-label">Reviews</span></div>
+    </div>
+
+    <div class="section-row"><h3 class="section-heading">Your reading list</h3></div>
+    <div class="catalog-grid profile-grid" id="profileReadingGrid"></div>
+
+    <div class="section-row"><h3 class="section-heading">Your favorites</h3></div>
+    <div class="catalog-grid profile-grid" id="profileFavGrid"></div>
+
+    <div class="section-row"><h3 class="section-heading">Your reviews</h3></div>
+    <div id="profileReviews"></div>
+  `;
+
+  const readingGrid = document.getElementById("profileReadingGrid");
+  if (readingList.length === 0) {
+    readingGrid.innerHTML = `<div class="ledger-empty">Nothing on your reading list yet.</div>`;
+  } else {
+    readingList.forEach(book => readingGrid.appendChild(buildIndexCard(book)));
+  }
+
+  const favGrid = document.getElementById("profileFavGrid");
+  if (favorites.length === 0) {
+    favGrid.innerHTML = `<div class="ledger-empty">No favorites marked yet.</div>`;
+  } else {
+    favorites.forEach(book => favGrid.appendChild(buildIndexCard(book)));
+  }
+
+  const reviewsContainer = document.getElementById("profileReviews");
+  if (reviewedBooks.length === 0) {
+    reviewsContainer.innerHTML = `<div class="ledger-empty">You haven't written any reviews yet.</div>`;
+  } else {
+    reviewsContainer.innerHTML = reviewedBooks.map(book => {
+      const entries = store[book.ISBN].reviews.map((text, i) => `
+        <div class="ledger-entry">
+          <span class="ledger-index">${String(i + 1).padStart(2, "0")}</span>
+          <span>${escapeHtml(text)}</span>
+        </div>
+      `).join("");
+      return `
+        <div class="profile-review-group">
+          <div class="detail-notes-label">${escapeHtml(book.Title)}</div>
+          ${entries}
+        </div>
+      `;
+    }).join("");
+  }
+}
+
+function handleSignIn(){
+  const input = document.getElementById("signinName");
+  const name = input.value.trim();
+  if (!name) {
+    input.focus();
+    return;
+  }
+  saveProfile(name);
+  renderProfile();
+}
+
+function handleSignOut(){
+  clearProfile();
+  renderProfile();
+}
+
+</script>
+</body>
+</html>
